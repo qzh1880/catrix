@@ -83,11 +83,14 @@
       var root = document.documentElement;
       var button = document.getElementById('theme-toggle');
       function applyTheme(theme) {
+        var changed = (root.getAttribute('data-theme') || 'light') !== theme;
         root.setAttribute('data-theme', theme);
         var dark = theme === 'dark';
         button.textContent = dark ? '浅色模式' : '深色模式';
         button.setAttribute('aria-pressed', dark ? 'true' : 'false');
-        window.dispatchEvent(new Event('themechange'));
+        if (changed) {
+          window.dispatchEvent(new Event('themechange'));
+        }
       }
       button.addEventListener('click', function () {
         var theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

@@ -94,6 +94,22 @@
   var PX_BG = parseHexToUint32(BG_COLOR_STR, '#ffffff');
   var PX_CELL = parseHexToUint32(CELL_COLOR_STR, '#e9eddf');
 
+  function updateColors() {
+    var dark = ROOT.getAttribute('data-theme') === 'dark';
+    var style = global.getComputedStyle(ROOT);
+    BG_COLOR_STR = dark ? style.getPropertyValue('--color-bg').trim() : (cfg.bgColor || '#ffffff');
+    CELL_COLOR_STR = dark ? style.getPropertyValue('--life-cell-color').trim() : (cfg.cellColor || '#e9eddf');
+    PX_BG = parseHexToUint32(BG_COLOR_STR, '#ffffff');
+    PX_CELL = parseHexToUint32(CELL_COLOR_STR, '#e9eddf');
+    canvas.style.backgroundColor = BG_COLOR_STR;
+    ctx.fillStyle = BG_COLOR_STR;
+    ctx.fillRect(0, 0, viewW, viewH);
+    if (cur) { render(); }
+    if (global.__catrixLife) {
+      global.__catrixLife.colors = { dead: BG_COLOR_STR, alive: CELL_COLOR_STR };
+    }
+  }
+
   var off = null;          // 网格分辨率的离屏画布
   var offCtx = null;
   var imgData = null;
@@ -792,9 +808,9 @@
   function updateToggle(life) {
     if (!toggle) { return; }
     var text = toggle.querySelector ? toggle.querySelector('.bg-toggle-text') : null;
-    var label = life ? '纯白背景' : '生命游戏底纹';
+    var label = life ? '纯色背景' : '生命游戏底纹';
     if (text) { text.textContent = label; } else { toggle.textContent = label; }
-    var tip = life ? '切换回不带底纹的纯白背景' : '打开康威生命游戏底纹';
+    var tip = life ? '切换到不带底纹的纯色背景' : '打开康威生命游戏底纹';
     toggle.setAttribute('title', tip);
     toggle.setAttribute('aria-label', tip);
     toggle.setAttribute('aria-pressed', life ? 'true' : 'false');
@@ -862,6 +878,8 @@
     }
   });
 
+  global.addEventListener('themechange', updateColors);
+  updateColors();
   applyMode(readMode());
 
   /* 调试接口：控制台里 __catrixLife.seedPreset('pulsar') 之类可以用 */

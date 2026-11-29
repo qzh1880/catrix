@@ -42,7 +42,6 @@
         <div class="submission-tags-options" id="submission-tags-options" aria-label="现有标签，点选添加">
           {{ range .Site.Taxonomies.tags.Alphabetical }}<button type="button" class="submission-tag-option" data-value="{{ .Name }}">{{ .Name }}</button>{{ end }}
         </div>
-        <p class="submission-field-hint">给作品贴几个关键词（最多 8 个），读者靠它找到同类文章。</p>
       </div>
 
       <div class="submission-field">
@@ -55,7 +54,7 @@
         </div>
         <p class="submission-sr-only" id="submission-file-status" role="status"></p>
         <ul class="submission-files" id="submission-file-list" aria-label="已选择的文件"></ul>
-        <p class="submission-field-hint">不知道投稿格式？<a href="#" id="submission-template">下载投稿模板 .md</a>，填好后把文件拖回上面的框。</p>
+        <p class="submission-field-hint">不知道投稿格式？<a href="#" id="submission-template">下载投稿模板 .md</a></p>
       </div>
 
       <div class="submission-actions">

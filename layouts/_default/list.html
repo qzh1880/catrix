@@ -46,7 +46,7 @@
           {{ if not (reflect.IsSlice $authors) }}{{ $authors = slice $authors }}{{ end }}
           <p class="post-list-author"><span class="by-line">By </span>{{ delimit $authors ", " }}</p>
           {{ end }}
-          {{ with .Description }}
+          {{ with (partial "resolve-description.html" .) }}
           <p class="post-list-excerpt">{{ . | plainify | truncate 120 }}</p>
           {{ else }}
           <p class="post-list-excerpt">{{ .Summary | plainify | truncate 120 }}</p>

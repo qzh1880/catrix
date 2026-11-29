@@ -22,7 +22,7 @@
     </p>
     {{ end }}
 
-    {{ with .Description }}
+    {{ with (partial "resolve-description.html" .) }}
     <p class="single-excerpt">{{ . }}</p>
     {{ end }}
 

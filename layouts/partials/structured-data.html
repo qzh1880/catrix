@@ -40,7 +40,7 @@
 <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 <script type="application/ld+json">{{ $collection | jsonify | safeJS }}</script>
 {{- else if and .IsPage (in (slice "posts" "opinions" "opinion") .Section) -}}
-  {{- $desc := .Description | default (.Summary | plainify | truncate 160) | replaceRE `\s+` " " | strings.TrimSpace -}}
+  {{- $desc := (partial "resolve-description.html" .) | default (.Summary | plainify | truncate 160) | replaceRE `\s+` " " | strings.TrimSpace -}}
   {{- $authorsRaw := .Params.author | default "CATRIX 杂志社" -}}
   {{- if not (reflect.IsSlice $authorsRaw) }}{{ $authorsRaw = slice $authorsRaw }}{{ end -}}
   {{- $authorList := slice -}}

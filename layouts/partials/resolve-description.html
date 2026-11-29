@@ -1,0 +1,11 @@
+{{- /*
+  禁用观点栏目（opinions / opinion）单篇文章的 description；
+  其余页面与栏目仍原样返回 .Description。
+*/ -}}
+{{- $desc := "" -}}
+{{- if not (and .IsPage (in (slice "opinions" "opinion") .Section)) -}}
+  {{- with .Description -}}
+    {{- $desc = . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $desc -}}

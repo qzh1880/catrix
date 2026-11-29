@@ -1,7 +1,8 @@
 {{- $pageTitle := cond .IsHome .Site.Title (printf "%s · %s" .Title .Site.Title) -}}
 {{- $ogTitle := cond .IsHome .Site.Title .Title -}}
-{{- $desc := .Description | default (.Summary | plainify | truncate 160) | default .Site.Params.description | replaceRE `\s+` " " | strings.TrimSpace -}}
-{{- if not .IsPage }}{{ $desc = .Description | default .Site.Params.description }}{{ end -}}
+{{- $resolvedDesc := partial "resolve-description.html" . -}}
+{{- $desc := $resolvedDesc | default (.Summary | plainify | truncate 160) | default .Site.Params.description | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- if not .IsPage }}{{ $desc = $resolvedDesc | default .Site.Params.description }}{{ end -}}
 {{- $isNoindex := or (eq .Kind "404") .Params.noindex (eq .Section "admin") -}}
 {{- $authorRaw := .Params.author | default .Site.Params.author | default "CATRIX 杂志社" -}}
 {{- $authors := cond (reflect.IsSlice $authorRaw) $authorRaw (slice $authorRaw) -}}

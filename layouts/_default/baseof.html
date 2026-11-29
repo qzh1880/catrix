@@ -1,13 +1,18 @@
 <!DOCTYPE html>
 <html lang="{{ .Site.LanguageCode | default "zh-cn" }}">
 <head>
-  {{ partial "head.html" . }}
-  {{- if not (and .IsPage (in (slice "posts" "opinions" "opinion") .Section)) }}
-  {{/* 生命游戏背景：文章正文页除外。 */}}
-  <link rel="stylesheet" href="{{ "css/life-bg.css" | relURL }}?v={{ now.Unix }}">
+  {{- $showLife := not (and .IsPage (in (slice "posts" "opinions" "opinion") .Section)) }}
   <script>
-    /* 在首次绘制前定好背景模式，避免白底闪一下：
-       除非用户主动切回过纯白背景，否则默认开启生命游戏。 */
+    try {
+      if (localStorage.getItem('catrix-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
+  {{ partial "head.html" . }}
+  <link rel="stylesheet" href="{{ "css/life-bg.css" | relURL }}?v={{ now.Unix }}">
+  {{- if $showLife }}
+  <script>
     (function () {
       var life = true;
       try { life = localStorage.getItem('catrix-bg') !== 'white'; } catch (e) {}
@@ -23,12 +28,15 @@
   </main>
   {{ partial "footer.html" . }}
 
-  {{- if not (and .IsPage (in (slice "posts" "opinions" "opinion") .Section)) }}
-  <canvas id="life-canvas" class="life-canvas" aria-hidden="true"
-          style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:#fff"></canvas>
+  {{- if $showLife }}
+  <canvas id="life-canvas" class="life-canvas" aria-hidden="true"></canvas>
+  {{- end }}
+  <div class="appearance-controls">
+  <button id="theme-toggle" class="bg-toggle" type="button" aria-pressed="false">深色模式</button>
+  {{- if $showLife }}
   {{- if site.Params.liquidGlass }}
   <button id="bg-toggle" class="bg-toggle liquidGlass-wrapper" type="button" data-mode="life" aria-pressed="true"
-          title="切换回不带底纹的纯白背景" aria-label="切换回不带底纹的纯白背景">
+          title="切换到不带底纹的纯色背景" aria-label="切换到不带底纹的纯色背景">
     <span class="liquidGlass-effect" aria-hidden="true"></span>
     <span class="liquidGlass-tint" aria-hidden="true"></span>
     <span class="liquidGlass-shine" aria-hidden="true"></span>
@@ -39,21 +47,24 @@
           <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
         </svg>
       </span>
-      <span class="bg-toggle-text">纯白背景</span>
+      <span class="bg-toggle-text">纯色背景</span>
     </span>
   </button>
   {{- else }}
   <button id="bg-toggle" class="bg-toggle" type="button" data-mode="life" aria-pressed="true"
-          title="切换回不带底纹的纯白背景" aria-label="切换回不带底纹的纯白背景">
+          title="切换到不带底纹的纯色背景" aria-label="切换到不带底纹的纯色背景">
     <span class="bg-toggle-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
         <rect x="3" y="3" width="18" height="18" rx="2.5"/>
         <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
       </svg>
     </span>
-    <span class="bg-toggle-text">纯白背景</span>
+    <span class="bg-toggle-text">纯色背景</span>
   </button>
   {{- end }}
+  {{- end }}
+  </div>
+  {{- if $showLife }}
   <script src="{{ "js/life-config.js" | relURL }}?v={{ now.Unix }}"></script>
   {{- with site.Params.life }}
   <script>
@@ -67,7 +78,29 @@
   {{- end }}
   <script src="{{ "js/life-bg.js" | relURL }}?v={{ now.Unix }}"></script>
   {{- end }}
-
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.getElementById('theme-toggle');
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        var dark = theme === 'dark';
+        button.textContent = dark ? '浅色模式' : '深色模式';
+        button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        window.dispatchEvent(new Event('themechange'));
+      }
+      button.addEventListener('click', function () {
+        var theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('catrix-theme', theme); } catch (e) {}
+        applyTheme(theme);
+      });
+      window.addEventListener('pageshow', function (event) {
+        if (!event.persisted) { return; }
+        try { applyTheme(localStorage.getItem('catrix-theme') === 'dark' ? 'dark' : 'light'); } catch (e) {}
+      });
+      applyTheme(root.getAttribute('data-theme') || 'light');
+    })();
+  </script>
   <script src="{{ "js/main.js" | relURL }}?v={{ now.Unix }}"></script>
 </body>
 </html>

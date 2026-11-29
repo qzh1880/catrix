@@ -19,8 +19,7 @@
     <form id="publish-form">
       <h2 id="publish-heading">发布文章</h2>
       <p>请输入完整标题 <strong id="publish-article"></strong>，确认发布到 GitHub 的 main 分支。</p>
-      <label for="publish-title">文章标题</label>
-      <input id="publish-title" type="text" autocomplete="off" required>
+      <input id="publish-title" type="text" aria-label="输入完整标题" autocomplete="off" required>
       <p id="publish-status" role="status"></p>
       <div class="admin-actions">
         <button id="publish-cancel" class="admin-btn" type="button">取消</button>
@@ -62,7 +61,6 @@
   #publish-dialog h2 { margin-bottom: 16px; font-size: 1.15rem; }
   #publish-dialog p { margin-bottom: 16px; font-size: .85rem; overflow-wrap: anywhere; }
   #publish-article { white-space: pre-wrap; }
-  #publish-dialog label { display: block; margin-bottom: 8px; font-size: .8rem; }
   #publish-title {
     width: 100%; padding: 10px; margin-bottom: 16px; border: 1px solid var(--color-border);
     border-radius: 0;
@@ -130,8 +128,8 @@
         link.rel = 'noopener';
         actions.append(link);
       };
-      add('成品', () => { location.href = '/admin/preview/?id=' + p.id; });
-      add('zip', () => download(p));
+      add('预览', () => { location.href = '/admin/preview/?id=' + p.id; });
+      add('下载', () => download(p));
       if (p.approved) {
         if (p.commit_url) addLink('GitHub 提交', p.commit_url);
         addLink('查看文章', p.page_url);
@@ -140,8 +138,12 @@
       }
 
       const card = el('div', 'admin-card');
-      card.append(el('h3', '', p.title), meta, actions);
+      card.append(el('h3', '', p.title), meta);
+      if (p.contact) {
+        card.append(el('p', 'admin-meta', '联系方式：' + p.contact));
+      }
       panel.append(card);
+      card.append(actions);
     });
   }
 

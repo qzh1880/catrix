@@ -1,13 +1,47 @@
-/* ==========================================================================
-   首页背景：康威生命游戏底纹 (life-bg.css)
-   —— 与 js/life-bg.js 配套，仅在首页加载。
+:root {
+  color-scheme: light;
+  --color-bg-rgb: 255, 255, 255;
+}
 
-   默认启用（<html class="life-mode">）：页面仍然是主题原本的白底浅色样式，
-   只是在所有内容下面垫了一层「纯白底 + #e9eddf 像素点」的淡色底纹；
-   右下角按钮可以切回不带底纹的纯白背景。
-   ========================================================================== */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #191919;
+  --color-bg-rgb: 25, 25, 25;
+  --color-bg-alt: #222222;
+  --color-text: #e5e5e5;
+  --color-text-secondary: #bdbdbd;
+  --color-text-muted: #999999;
+  --color-text-faint: #7c7c7c;
+  --color-link: #a9bfd4;
+  --color-link-hover: #cfdfec;
+  --color-border: #404040;
+  --color-border-light: #2e2e2e;
+  --color-accent: #dddddd;
+  --life-cell-color: #303030;
+}
 
-/* ---------- 背景画布：固定铺满视口，位于所有内容之下 ---------- */
+html[data-theme='dark'] .dropdown-menu {
+  background: var(--color-bg-alt);
+  border-color: var(--color-border);
+}
+
+html[data-theme='dark'] .dropdown-link:hover {
+  background: var(--color-bg);
+}
+
+.site-header {
+  background: rgba(var(--color-bg-rgb), 0.97);
+}
+
+.search-overlay {
+  background: rgba(var(--color-bg-rgb), 0.98);
+}
+
+::selection,
+.subscribe-form button {
+  color: var(--color-bg);
+}
+
 .life-canvas {
   position: fixed;
   top: 0;
@@ -18,7 +52,7 @@
   height: 100%;
   display: block;
   z-index: -1;
-  background: #ffffff;
+  background: var(--color-bg);
   pointer-events: none;
 }
 
@@ -26,19 +60,16 @@ html:not(.life-mode) .life-canvas {
   display: none;
 }
 
-/* ---------- 浅色底纹：不需要改主题变量，只把 body 变透明让画布透出来 ---------- */
 html.life-mode {
-  background: #ffffff;
+  background: var(--color-bg);
 }
 
-/* body 必须透明，否则会盖住 z-index:-1 的画布 */
 html.life-mode body {
   background: transparent;
 }
 
-/* 顶栏/页脚原本是不透明白，稍微放透明一点，底纹会若隐若现 */
 html.life-mode .site-header {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(var(--color-bg-rgb), 0.86);
 }
 
 html.life-mode .site-header.is-liquid-glass {
@@ -46,10 +77,9 @@ html.life-mode .site-header.is-liquid-glass {
 }
 
 html.life-mode .site-footer {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(var(--color-bg-rgb), 0.86);
 }
 
-/* 相册区与精选卡片原本铺了底色，放开让底纹透过去 */
 html.life-mode .home-gallery {
   background: transparent;
 }
@@ -58,12 +88,17 @@ html.life-mode .featured-card {
   background: transparent;
 }
 
-/* ---------- 右下角的“背景”设置按钮（默认经典深色胶囊样式） ---------- */
-.bg-toggle {
+/* ---------- 右下角的外观设置 ---------- */
+.appearance-controls {
   position: fixed;
   right: 22px;
   bottom: 22px;
   z-index: 90;
+  display: flex;
+  gap: 8px;
+}
+
+.bg-toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -169,9 +204,11 @@ html.life-mode .featured-card {
 
 /* ---------- 窄屏适配 ---------- */
 @media (max-width: 768px) {
-  .bg-toggle {
+  .appearance-controls {
     right: 12px;
     bottom: 12px;
+  }
+  .bg-toggle {
     padding: 8px 13px;
     font-size: 0.68rem;
     letter-spacing: 0.8px;
@@ -187,7 +224,7 @@ html.life-mode .featured-card {
 }
 
 @media print {
-  .bg-toggle,
+  .appearance-controls,
   .life-canvas {
     display: none !important;
   }

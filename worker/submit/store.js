@@ -53,7 +53,7 @@ export async function saveSubmission(env, data) {
 
 export async function listSubmissions(env) {
   const result = await env.DB.prepare(
-    "SELECT id, name, title, tags, approved, published_commit, created_at FROM submissions ORDER BY id DESC"
+    "SELECT id, name, contact, title, tags, approved, published_commit, created_at FROM submissions ORDER BY id DESC"
   ).all();
   return result.results;
 }

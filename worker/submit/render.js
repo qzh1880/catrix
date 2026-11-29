@@ -2,14 +2,18 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 export function postDir(createdAt, title) {
   const safeTitle = String(title)
-    .replace(/[\\/:*?"<>|\s]+/g, "-")
+    .replace(/[\\/:*?"<>|%#\s]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return `content/posts/${createdAt.slice(0, 10)}-${safeTitle}`;
 }
 
-export function postPath(createdAt, title) {
+function hugoPostPath(createdAt, title) {
   const directory = postDir(createdAt, title).slice("content/".length).toLowerCase();
-  return "/" + directory.split("/").map(encodeURIComponent).join("/") + "/";
+  return "/" + directory + "/";
+}
+
+export function postPath(createdAt, title) {
+  return hugoPostPath(createdAt, title).split("/").map(encodeURIComponent).join("/");
 }
 
 export function findCoverFilename(files = []) {
@@ -36,7 +40,7 @@ export function renderIndexMd(submission, body, files = []) {
     `date: '${beijingDate.toISOString().slice(0, 19)}+08:00'`,
     "draft: false",
     `title: ${quote(submission.title)}`,
-    `url: ${quote(postPath(submission.created_at, submission.title))}`,
+    `url: ${quote(hugoPostPath(submission.created_at, submission.title))}`,
     `author: ${quote(submission.name)}`,
     `categories: ["${MONTHS[beijingDate.getUTCMonth()]}.${beijingDate.getUTCFullYear()}"]`,
     `tags: ${submission.tags || "[]"}`,
